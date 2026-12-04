@@ -90,6 +90,8 @@ export const BangTin: React.FC<BangTinData> = (data) => {
       <ProgressBar />
       <Audio
         src={staticFile("music.wav")}
+        loop
+        loopVolumeCurveBehavior="extend"
         volume={(f) =>
           interpolate(f, [0, 15, durationInFrames - 45, durationInFrames], [0, 0.6, 0.6, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) * duck(f)
         }

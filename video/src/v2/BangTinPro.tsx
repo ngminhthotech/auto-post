@@ -122,6 +122,8 @@ export const BangTinPro: React.FC<BangTinData> = (data) => {
       <div style={{ position: "absolute", left: 0, bottom: 0, height: 10, background: `linear-gradient(90deg, ${C.orange}, ${C.orange2})`, width: `${(frame / durationInFrames) * 100}%` }} />
       <Audio
         src={staticFile("music.wav")}
+        loop
+        loopVolumeCurveBehavior="extend"
         volume={(f) => interpolate(f, [0, 15, durationInFrames - 45, durationInFrames], [0, 0.6, 0.6, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) * duck(f)}
       />
       {starts.slice(1).map((c, i) => (
