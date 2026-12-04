@@ -12,7 +12,10 @@ export const RegionScene: React.FC<{ list: JobList; dur: number }> = ({ list, du
   const th = THEME[list.theme] ?? THEME.blue;
   const sorted = [...list.jobs].sort((a, b) => (salaryMax(b.sal) ?? 0) - (salaryMax(a.sal) ?? 0));
   const star = sorted[0];
-  const rest = list.jobs.filter((j) => j !== star).slice(0, 5);
+  const rest = list.jobs.filter((j) => j !== star).slice(0, 9);
+  // Từ 7 việc trở lên: dòng gọn hơn để vừa tối đa 10 việc một khu vực
+  const compact = rest.length > 5;
+  const step = compact ? 4 : 6;
   const ind = industryOf(star);
   const card = useSpring(10, 13, 150);
   const restAt = Math.min(70, Math.max(50, dur * 0.35));
@@ -77,9 +80,9 @@ export const RegionScene: React.FC<{ list: JobList; dur: number }> = ({ list, du
       {/* Các việc còn lại */}
       <div style={{ position: "absolute", top: 930, left: 60, right: 60 }}>
         <div style={{ fontSize: 34, fontWeight: 800, marginBottom: 14, opacity: ease(frame, restAt - 6, restAt + 4, [0, 1]) }}>Và {rest.length} vị trí khác</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: compact ? 8 : 12 }}>
           {rest.map((j, i) => {
-            const d = restAt + i * 6;
+            const d = restAt + i * step;
             const ji = industryOf(j);
             return (
               <div
@@ -91,17 +94,17 @@ export const RegionScene: React.FC<{ list: JobList; dur: number }> = ({ list, du
                   background: "rgba(255,255,255,.95)",
                   color: C.ink,
                   borderRadius: 22,
-                  padding: "12px 20px",
+                  padding: compact ? "8px 18px" : "12px 20px",
                   opacity: ease(frame, d, d + 8, [0, 1]),
                   translate: `${ease(frame, d, d + 16, [500, 0])}px 0px`,
                 }}
               >
-                <CoLogo src={j.logo} size={56} icon={ji.icon} color={ji.color} />
+                <CoLogo src={j.logo} size={compact ? 44 : 56} icon={ji.icon} color={ji.color} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 32, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{j.pos}</div>
-                  <div style={{ fontSize: 24, color: C.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{j.co}</div>
+                  <div style={{ fontSize: compact ? 28 : 32, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{j.pos}</div>
+                  <div style={{ fontSize: compact ? 21 : 24, color: C.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{j.co}</div>
                 </div>
-                <div style={{ fontSize: 30, fontWeight: 900, color: C.orange, whiteSpace: "nowrap" }}>{j.sal}</div>
+                <div style={{ fontSize: compact ? 26 : 30, fontWeight: 900, color: C.orange, whiteSpace: "nowrap" }}>{j.sal}</div>
               </div>
             );
           })}
