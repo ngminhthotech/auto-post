@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m autopost:*)",
+      "Bash(python3 render/voice.py:*)",
+      "Bash(python3 render/presenter.py:*)",
+      "Bash(render/video.sh:*)",
+      "Bash(ffmpeg:*)",
+      "Bash(ffprobe:*)",
+      "Bash(git fetch:*)",
+      "Bash(git checkout:*)",
+      "Bash(git pull:*)",
+      "Bash(git status:*)",
+      "Bash(tail:*)",
+      "Bash(head:*)",
+      "Bash(ls:*)",
+      "WebFetch(domain:careerviet.vn)",
+      "WebFetch(domain:timviecso.vn)",
+      "WebFetch(domain:api.timviecso.vn)",
+      "Write(out/**)",
+      "Edit(out/**)"
+    ]
+  }
+}
