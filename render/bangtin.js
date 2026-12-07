@@ -1,4 +1,4 @@
-// Dựng "Bảng tin tuyển dụng tổng hợp" theo nhận diện D24 Design:
+// Dựng "Bảng tin tuyển dụng tổng hợp" theo nhận diện Tìm Việc Số:
 //   - out/bangtin.png        ảnh Facebook 1080x1350
 //   - out/v0.png ... vN.png  khung video dọc 1080x1920 (mở đầu, mỗi khu vực một khung, kết)
 // Cách dùng: node render/bangtin.js examples/bangtin-mau.json out/
@@ -10,7 +10,7 @@ const d = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const out = process.argv[3] || 'out';
 fs.mkdirSync(out, { recursive: true });
 const CONTACT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'brand.json'), 'utf8'));
-const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, '..', 'assets', 'logo-d24.png')).toString('base64');
+const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, '..', 'assets', 'logo-tim-viec-so.png')).toString('base64');
 
 const C = { blue1: '#0813DF', blue2: '#0B86E8', navy: '#0A2A8C', orange: '#FF7F14', ink: '#0F1B3D', muted: '#5A6785', green: '#2E8B3E' };
 const THEME = {
@@ -40,7 +40,7 @@ body{font-family:Inter,sans-serif;color:${C.ink};background:#EEF4FF}
 .hero:before{content:"";position:absolute;right:-120px;top:-160px;width:520px;height:520px;border-radius:50%;background:rgba(255,255,255,.08)}
 .hero:after{content:"";position:absolute;right:120px;bottom:-220px;width:380px;height:380px;border-radius:50%;background:rgba(255,127,20,.18)}
 .logo{position:absolute;background:#fff;border-radius:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:2}
-.logo img{display:block}
+.logo img{display:block;max-width:92%;max-height:92%;object-fit:contain}
 .t1{font-weight:900;letter-spacing:-1px;line-height:1}
 .t2{font-weight:900;color:${C.orange};letter-spacing:-1px;line-height:1}
 .pill{display:inline-flex;align-items:center;gap:10px;background:#fff;color:${C.navy};font-weight:700;border-radius:999px}

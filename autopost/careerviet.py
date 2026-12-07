@@ -39,6 +39,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 from autopost import timviecso
+from autopost.chan import blocked
 
 SITE = "https://careerviet.vn"
 DETAIL = "https://internal-api.careerviet.vn/api/v1/js/jsk/jobs/detail/public"
@@ -158,6 +159,8 @@ def to_job(d, link, location_id):
     company = (d.get("emp_name") or d.get("job_contact_company") or "").strip()
     if not company or re.fullmatch(r"confidential|bảo mật|giấu tên|ẩn danh|công ty ẩn danh", company, re.I):
         return None, "không có tên công ty"
+    if blocked(company, d.get("job_title")):
+        return None, "công ty trong danh sách chặn"
     deadline = (d.get("job_last_date") or "")[:10]
     if not deadline or deadline < date.today().isoformat():
         return None, "hết hạn"

@@ -278,6 +278,28 @@ def check_risky(lines):
                          ". Sửa JSON (bỏ tin hoặc viết lại) rồi chạy lại. Xem ROUTINE.md, mục Nội dung an toàn.")
 
 
+def check_blocked(data):
+    """Dừng nếu JSON bảng tin còn tin của công ty bị chặn (assets/chan-cong-ty.json)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from autopost.chan import blocked
+    hits = []
+    def walk(x):
+        if isinstance(x, dict):
+            if x.get("co") or x.get("pos"):
+                name = blocked(x.get("co"), x.get("pos"))
+                if name:
+                    hits.append(f"{x.get('pos')} – {x.get('co')}")
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk({k: v for k, v in data.items() if k != "voice"})
+    if hits:
+        raise SystemExit("JSON còn tin của công ty bị chặn (assets/chan-cong-ty.json): " + "; ".join(hits) +
+                         ". Bỏ các tin đó (thay tin khác cùng nhóm nếu có) rồi chạy lại.")
+
+
 def safety_line(fl):
     """Lời đọc cảnh mẹo ứng tuyển (FreelanceSafety), đặt sau các khu vực. Luôn dùng safeTips.json."""
     return fit(["Vài mẹo nhỏ khi ứng tuyển nhé!"] + [t["say"] for t in SAFE_TIPS], "", limit=290)
@@ -430,7 +452,7 @@ def script(d):
         "hoặc tải ứng dụng Tìm Việc Số."
     )
     # Kết: ứng dụng đã có trên Android và iOS (chỉ nói ở câu kết, câu hướng dẫn không lặp lại)
-    lines.append("Ứng dụng Tìm Việc Số đã có trên Android và iOS. Theo dõi Design24, để không bỏ lỡ việc làm mới nhé!")
+    lines.append("Ứng dụng Tìm Việc Số đã có trên Android và iOS. Theo dõi timviecso.vn, để không bỏ lỡ việc làm mới nhé!")
     return [_sub_words(spoken(x), PRON["doc"]) for x in lines]
 
 
@@ -613,6 +635,7 @@ def main(argv=None):
     p.add_argument("--dry-run", action="store_true", help="chỉ in lời đọc, không gọi Vbee")
     a = p.parse_args(argv)
     data = json.loads(Path(a.json).read_text(encoding="utf-8"))
+    check_blocked(data)
     lines = script(data) if a.style == "pro" else script_basic(data)
     if a.style == "pro":
         check_risky(lines)

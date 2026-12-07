@@ -7,13 +7,13 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const out = Easing.bezier(0.16, 1, 0.3, 1);
 const inn = Easing.bezier(0.7, 0, 0.84, 0);
 
-// Băng chữ tên người dẫn kiểu truyền hình: khối logo D24 bật ra, dải tên mở ra từ sau logo theo cạnh vát,
+// Băng chữ tên người dẫn kiểu truyền hình: khối logo Tìm Việc Số bật ra, dải tên mở ra từ sau logo theo cạnh vát,
 // chữ trượt lên trong khung, vệt sáng quét qua một lần; cuối cảnh thu lại theo chiều ngược.
 export const LowerThird: React.FC<{ name: string; title: string; kicker?: string; logoSrc?: string; start?: number; end: number }> = ({
   name,
   title,
   kicker = "NGƯỜI DẪN CHƯƠNG TRÌNH",
-  logoSrc = "logo-d24.png",
+  logoSrc = "logo-tvs.png",
   start = 24,
   end,
 }) => {
@@ -35,7 +35,7 @@ export const LowerThird: React.FC<{ name: string; title: string; kicker?: string
     <div style={{ position: "absolute", left: 40, bottom: 290, fontFamily: FONT, display: "flex", alignItems: "flex-end" }}>
       {/* Khối logo */}
       <div style={{ position: "relative", zIndex: 2, width: H, height: H, borderRadius: 22, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 18px 40px rgba(0,0,0,.45)", scale: String(logo), rotate: `${(1 - logo) * -12}deg` }}>
-        <Img src={staticFile(logoSrc)} style={{ width: H * 0.74 }} />
+        <Img src={staticFile(logoSrc)} style={{ width: H * 0.9 }} />
         <div style={{ position: "absolute", inset: 0, borderRadius: 22, boxShadow: `inset 0 0 0 4px ${C.orange}` }} />
       </div>
 
