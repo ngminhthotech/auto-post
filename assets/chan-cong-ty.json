@@ -1,0 +1,6 @@
+{
+  "_ghi_chu": "Công ty bị loại vĩnh viễn khỏi bản tin video, chú thích và timviecso.vn. So khớp không dấu, bỏ khoảng trắng và ký tự đặc biệt, nên 'Nho Nho', 'NHONHO', 'nhonho.vn' đều bị chặn. Thêm công ty mới bằng một dòng trong 'cong_ty'.",
+  "cong_ty": [
+    {"ten": "Công ty TNHH Công nghệ NhoNho", "khop": ["nhonho"], "ngay": "2026-12-07", "ly_do": "Chủ dự án yêu cầu loại vĩnh viễn"}
+  ]
+}

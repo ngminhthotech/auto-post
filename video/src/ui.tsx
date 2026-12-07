@@ -35,11 +35,16 @@ export const Icon: React.FC<{ name: string; size: number; color: string }> = ({ 
   </svg>
 );
 
-export const Logo: React.FC<{ width: number; pad?: number }> = ({ width, pad = 18 }) => (
-  <div style={{ background: "#fff", borderRadius: width * 0.14, padding: pad, boxShadow: "0 18px 50px rgba(0,0,0,.28)", display: "inline-flex" }}>
-    <Img src={staticFile("logo-d24.png")} style={{ width, display: "block" }} />
-  </div>
-);
+// Logo Tìm Việc Số (biểu tượng ứng dụng vuông, đã có khung kính riêng). Giữ đúng chiều cao ô logo D24 cũ
+// (rộng width, tỉ lệ 391x257, cộng pad hai bên) để các cảnh không phải canh lại bố cục.
+export const Logo: React.FC<{ width: number; pad?: number }> = ({ width, pad = 18 }) => {
+  const size = Math.round(width * (257 / 391) + pad * 2);
+  return (
+    <div style={{ display: "inline-flex", filter: "drop-shadow(0 14px 30px rgba(0,0,0,.35))" }}>
+      <Img src={staticFile("logo-tvs.png")} style={{ width: size, height: size, display: "block" }} />
+    </div>
+  );
+};
 
 // Nền gradient thương hiệu, các khối sáng trôi chậm, lưới chấm và vệt sáng quét chéo.
 // Cảnh quay thật làm nền cho cảnh hiện tại (BangTinPro gán theo từng cảnh); null thì dùng nền màu thương hiệu

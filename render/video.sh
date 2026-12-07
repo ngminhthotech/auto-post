@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dựng video động thương hiệu D24 (Remotion, mẫu BangTinPro; COMP=BangTin để dùng mẫu cũ) từ JSON bảng tin, có nhạc nền, chuẩn âm lượng -14 LUFS.
+# Dựng video động thương hiệu Tìm Việc Số (Remotion, mẫu BangTinPro; COMP=BangTin để dùng mẫu cũ) từ JSON bảng tin, có nhạc nền, chuẩn âm lượng -14 LUFS.
 # Cách dùng: render/video.sh examples/bangtin-mau.json out/video.mp4 [--voice]
 #   --voice: thêm giọng đọc Vbee (cần khóa Vbee trong môi trường, xem render/voice.py)
 #   render/video.sh <json> out/video.mp4 --voice --presenter: người dẫn Topview (Network secret api.topview.ai), lỗi thì ảnh tĩnh

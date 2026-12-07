@@ -18,7 +18,7 @@ Ví dụ:
   python -m autopost.timviecso post tin.json
   python -m autopost.timviecso delete <id> --reason "..."
   python -m autopost.timviecso expired            # liệt kê tin đã quá hạn nộp
-  python -m autopost.timviecso expired --delete   # gỡ các tin đó
+  python -m autopost.timviecso expired --delete   # gỡ các tin đó, kèm tin của công ty bị chặn (assets/chan-cong-ty.json)
 """
 
 import argparse
@@ -33,6 +33,8 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import requests
+
+from autopost.chan import blocked
 
 API = "https://api.timviecso.vn/api/v1/job-postings"
 TIMEOUT = 60
@@ -79,6 +81,12 @@ def expired_jobs(today=None):
     return [j for j in list_jobs() if (j.get("deadline") or "")[:10] and j["deadline"][:10] < today]
 
 
+def blocked_jobs(jobs=None):
+    """Tin của công ty trong danh sách chặn (assets/chan-cong-ty.json)."""
+    return [j for j in (list_jobs() if jobs is None else jobs)
+            if blocked((j.get("employer") or {}).get("name"), j.get("title"), j.get("originalTitle"))]
+
+
 # Ảnh chung của trang tuyển dụng, không phải logo công ty.
 GENERIC_LOGO = re.compile(r"careerviet\.vn/(logo/|themes/|content/)|/_next/static/", re.I)
 
@@ -119,6 +127,9 @@ def build_payload(job):
         missing.append("employer.name")
     if missing:
         raise TimviecsoError(f"Thiếu trường {', '.join(missing)} ở tin: {job.get('title')}")
+    name = blocked(job["employer"].get("name"), job.get("title"), job.get("originalTitle"))
+    if name:
+        raise TimviecsoError(f"Công ty trong danh sách chặn ({name}): {job.get('title')}")
     out = {f: str(job.get(f) or "").strip() for f in FIELDS}
     out["deadline"] = out["deadline"][:10]
     if out["deadline"] < date.today().isoformat():
@@ -170,8 +181,8 @@ def main(argv=None):
     pd = sub.add_parser("delete", help="Gỡ một tin khỏi trang")
     pd.add_argument("id")
     pd.add_argument("--reason", required=True, help="Lý do gỡ, in ra để ghi nhật ký")
-    pe = sub.add_parser("expired", help="Liệt kê (hoặc gỡ) tin đã quá hạn nộp")
-    pe.add_argument("--delete", action="store_true", help="Gỡ các tin quá hạn khỏi trang")
+    pe = sub.add_parser("expired", help="Liệt kê (hoặc gỡ) tin đã quá hạn nộp và tin của công ty bị chặn")
+    pe.add_argument("--delete", action="store_true", help="Gỡ các tin đó khỏi trang")
     args = p.parse_args(argv)
 
     if args.cmd == "delete":
@@ -181,9 +192,13 @@ def main(argv=None):
 
     if args.cmd == "expired":
         jobs = expired_jobs()
+        ids = {j.get("_id") for j in jobs}
+        banned = [j for j in blocked_jobs() if j.get("_id") not in ids]
+        jobs += banned
         failed = 0
         for j in jobs:
-            line = f"{j.get('_id')}  hạn {j['deadline'][:10]}  {j.get('location')}  |  {j.get('title')}  |  {(j.get('employer') or {}).get('name')}"
+            why = "công ty bị chặn" if j in banned else f"hạn {(j.get('deadline') or '')[:10]}"
+            line = f"{j.get('_id')}  {why}  {j.get('location')}  |  {j.get('title')}  |  {(j.get('employer') or {}).get('name')}"
             if args.delete:
                 try:
                     call("DELETE", f"{API}/{j['_id']}")
@@ -192,7 +207,7 @@ def main(argv=None):
                     failed += 1
                     line = f"LỖI gỡ {line}: {exc}"
             print(line)
-        print(f"{len(jobs)} tin quá hạn" + (f", gỡ lỗi {failed}" if failed else ""))
+        print(f"{len(jobs) - len(banned)} tin quá hạn, {len(banned)} tin công ty bị chặn" + (f", gỡ lỗi {failed}" if failed else ""))
         return 1 if failed else 0
 
     if args.cmd == "list":

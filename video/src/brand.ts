@@ -1,6 +1,6 @@
 import contact from "../../assets/brand.json";
 
-// Nhận diện D24 Design và thông tin liên hệ dùng chung cho mọi video.
+// Nhận diện Tìm Việc Số (timviecso.vn) và thông tin liên hệ dùng chung cho mọi video.
 export const C = {
   blue1: "#0813DF",
   blue2: "#0B86E8",

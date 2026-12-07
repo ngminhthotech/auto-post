@@ -19,6 +19,8 @@ import sys
 
 import requests
 
+from autopost.chan import blocked
+
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
 VLCT = "https://vieclamcantho.com.vn/viec-lam?ts=1&type={type}&page={page}"
 V24 = "https://vieclam24h.vn/viec-lam-can-tho-p131.html?page={page}"
@@ -132,6 +134,8 @@ def collect(today=None):
             why = "hết hạn"
         elif not j["co"]:
             why = "không có tên công ty"
+        elif blocked(j["co"], pos):
+            why = "công ty trong danh sách chặn"
         elif EXCLUDE.search(pos) or EXCLUDE.search(j["co"]) or re.search(r"nhân thọ|prudential|manulife|aia\b", j["co"], re.I):
             why = "tài chính, bảo hiểm, ăn hoa hồng hoặc đòi phí"
         elif not (j["section"] or STUDENT.search(pos)):

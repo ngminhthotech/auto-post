@@ -30,6 +30,7 @@ import sys
 from pathlib import Path
 
 from autopost import buffer, media
+from autopost.chan import check_files
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT_FILES = Path("/mnt/project-files/auto-post")
@@ -109,6 +110,11 @@ def dang(folder, date, at="auto"):
     missing = [n for n in NEED if not (folder / n).exists()]
     if missing:
         raise SystemExit(json.dumps({"ok": False, "error": f"thiếu file: {', '.join(missing)}"}, ensure_ascii=False))
+    hits = check_files(folder / n for n in ("caption-facebook.txt", "caption-tiktok.txt", "tiktok-tieude.txt",
+                                            "youtube-tieude.txt", "youtube-mota.txt", "bangtin.json"))
+    if hits:
+        raise SystemExit(json.dumps({"ok": False, "error": "nhắc công ty bị chặn (assets/chan-cong-ty.json): " +
+                                     "; ".join(f"{f} – {n}" for f, n in hits)}, ensure_ascii=False))
     channels = json.loads((ROOT / "channels.json").read_text(encoding="utf-8"))
     when = post_time(date) if at == "auto" else (at or None)
     urls = media.publish([folder / "video-main.mp4", folder / "video-tiktok.mp4"], date, repo_dir=ROOT)
