@@ -40,7 +40,7 @@ Tài khoản TikTok @timviecso.vn đã bị cảnh cáo (thêm 3 lần có thể
 - Bỏ hẳn tin online, tại nhà, cần laptop, làm từ xa (`autopost.sinhvien` đã tự lọc); không đưa tin không có tên công ty.
 - Lời mời cuối chỉ là "Xem chi tiết tại timviecso.vn"; không kêu gọi nhắn tin, gọi điện, quét mã, bấm link.
 - Chú thích TikTok: 1 đến 2 câu mô tả bản tin (số việc, khu vực), không ghi mức lương theo giờ, không ghi "không đóng phí", không biểu tượng ⚠️, 4 đến 5 hashtag trung tính như #sinhviencantho #vieclamcantho #timviecso #huongnghiep #cantho (không #vieclamthem #parttime #kiemtienonline #vieclamonline).
-- Mỗi ngày chỉ 1 video TikTok; không đăng lại, kể cả khi Buffer báo kẹt. `autopost.buffer post` tự chặn bài TikTok thứ hai trong 20 giờ (báo "KHÔNG ĐĂNG"): gặp lỗi này thì ghi vào báo cáo, không tìm cách lách. Không xóa bài TikTok trên Buffer rồi đăng lại.
+- Mỗi ngày chỉ 1 video TikTok; không đăng lại, kể cả khi Buffer báo kẹt. `autopost.buffer post` tự chặn bài TikTok thứ hai trong cùng ngày giờ Việt Nam, tính theo giờ đăng (báo "KHÔNG ĐĂNG"; từ 05/12/2026 bỏ khóa 20 giờ để TikTok luôn lên đúng 7:00 cùng Facebook, YouTube): gặp lỗi này thì ghi vào báo cáo, không tìm cách lách. Không xóa bài TikTok trên Buffer rồi đăng lại.
 - Bài TikTok luôn gắn nhãn AI (`isAiGenerated`, `autopost.buffer` tự thêm).
 
 ## Routine soạn bài (20:00 mỗi tối)

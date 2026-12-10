@@ -134,8 +134,9 @@ def create_post(channel_id, text, image_url=None, video_url=None, due_at=None, m
 
 # TikTok cảnh cáo tài khoản @timviecso.vn (06/11/2026) vì video bị đăng 2 lần: Buffer báo "kẹt sending"
 # nhưng bài đã lên TikTok, routine đăng lại thành video trùng. Khóa này chặn mọi bài TikTok thứ hai
-# trong TIKTOK_GAP_HOURS giờ, kể cả bài trước đang "sending" hay "error".
-TIKTOK_GAP_HOURS = 20
+# trong cùng một ngày (giờ Việt Nam) với giờ đăng của bài mới, kể cả bài trước đang "sending" hay "error".
+# Từ 05/12/2026 (chủ dự án yêu cầu TikTok cố định 7:00 mỗi ngày): bỏ khóa 20 giờ, vì một bài đăng muộn
+# hôm trước (ví dụ 15:55) đã chặn mất bài 7:00 sáng hôm sau.
 RECENT_POSTS = """
 query($input: PostsInput!) {
   posts(first: 10, input: $input) { edges { node { id status dueAt createdAt } } }
@@ -151,15 +152,24 @@ def tiktok_channel_ids():
         return set(), None
 
 
-def recent_tiktok_post(channel_id, org, hours=TIKTOK_GAP_HOURS):
-    """Bài TikTok gần nhất trong `hours` giờ (mọi trạng thái trừ nháp), hoặc None."""
+def recent_tiktok_post(channel_id, org, at=None):
+    """Bài TikTok (mọi trạng thái trừ nháp) cùng ngày giờ Việt Nam với giờ đăng `at` (ISO UTC, trống là bây giờ), hoặc None."""
     from datetime import datetime, timedelta, timezone
-    since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+    from zoneinfo import ZoneInfo
+    vn = ZoneInfo("Asia/Ho_Chi_Minh")
+    when = datetime.fromisoformat(at.replace("Z", "+00:00")) if at else datetime.now(timezone.utc)
+    day = when.astimezone(vn).date()
+    # Bài hẹn giờ có thể được tạo từ hôm trước: lấy bài tạo trong 2 ngày qua rồi so ngày đăng (dueAt).
+    since = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()
     data = gql(RECENT_POSTS, {"input": {"organizationId": org, "filter": {
         "channelIds": [channel_id], "status": ["sent", "sending", "scheduled", "error"],
         "createdAt": {"start": since}}}})
-    edges = data["posts"]["edges"]
-    return edges[0]["node"] if edges else None
+    for edge in data["posts"]["edges"]:
+        node = edge["node"]
+        stamp = node.get("dueAt") or node.get("createdAt")
+        if stamp and datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(vn).date() == day:
+            return node
+    return None
 
 
 def main(argv=None):
@@ -177,7 +187,7 @@ def main(argv=None):
     p.add_argument("--metadata", help="JSON metadata tự đặt, ghi đè --service")
     p.add_argument("--draft", action="store_true", help="chỉ lưu nháp trong Buffer, không đăng")
     p.add_argument("--allow-second-tiktok", action="store_true",
-                   help="chỉ dùng khi chủ dự án yêu cầu: bỏ khóa chặn bài TikTok thứ hai trong 20 giờ")
+                   help="chỉ dùng khi chủ dự án yêu cầu: bỏ khóa chặn bài TikTok thứ hai trong cùng ngày")
     args = parser.parse_args(argv)
 
     try:
@@ -196,10 +206,10 @@ def main(argv=None):
                 meta = meta or {"tiktok": {}}
                 meta.setdefault("tiktok", {})["isAiGenerated"] = True
                 if not args.draft and not args.allow_second_tiktok and org:
-                    prev = recent_tiktok_post(args.channel, org)
+                    prev = recent_tiktok_post(args.channel, org, args.at)
                     if prev:
                         raise BufferError(
-                            f"KHÔNG ĐĂNG: kênh TikTok đã có bài {prev['id']} ({prev['status']}) trong {TIKTOK_GAP_HOURS} giờ qua. "
+                            f"KHÔNG ĐĂNG: kênh TikTok đã có bài {prev['id']} ({prev['status']}) trong cùng ngày (giờ Việt Nam). "
                             "Bài 'sending' hay 'error' thường đã lên TikTok; đăng lại sẽ thành video trùng và bị cảnh cáo. "
                             "Ghi vào báo cáo, không thử lại.")
             out = {"post": create_post(args.channel, text, args.image_url, args.video_url, args.at, meta, args.draft)}
